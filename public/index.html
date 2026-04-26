@@ -1,1 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OTB Demand Profile Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    :root {
+      --ink: #1a1814;
+      --ink-2: #4a4640;
+      --ink-3: #8a857f;
+      --ink-4: #c4bfb8;
+      --paper: #faf8f4;
+      --paper-2: #f0ece4;
+      --paper-3: #e4dfd5;
+      --accent: #c8402a;
+      --accent-2: #e8957a;
+      --teal: #1a6b5a;
+      --teal-light: #e0f0eb;
+      --gold: #b8860b;
+      --gold-light: #fdf3d0;
+      --border: #ddd8cf;
+      --radius: 3px;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      font-weight: 300;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      background: var(--paper);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      height: 56px;
+    }
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .logo span { color: var(--accent); }
+    .header-meta {
+      font-size: 0.7rem;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 4rem;
+    }
+
+    .hero {
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 0.6rem;
+    }
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1.15;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+    .hero p {
+      font-size: 0.95rem;
+      color: var(--ink-2);
+      line-height: 1.7;
+      max-width: 580px;
+    }
+
+    .control-panel {
+      background: var(--paper-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .control-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .control-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-3);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    select {
+      flex: 1;
+      min-width: 220px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.55rem 0.85rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      color: var(--ink);
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a857f' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      padding-right: 2.2rem;
+    }
+    select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .run-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.55rem 1.4rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .run-btn:hover { background: #a8331f; }
+    .run-btn:active { transform: scale(0.98); }
+    .run-btn:disabled { background: var(--ink-4); cursor: not-allowed; transform: none; }
+
+    .status-log {
+      margin-top: 1rem;
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      color: var(--ink-3);
+    }
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--ink-4);
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    .dot.loading { background: var(--gold); animation: pulse 1s infinite; }
+    .dot.done { background: var(--teal); }
+    .dot.error { background: var(--accent); }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .error-box {
+      display: none;
+      background: #fff5f3;
+      border: 1px solid var(--accent-2);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      color: var(--accent);
+      font-size: 0.875rem;
+      margin-bottom: 1.5rem;
+    }
+
+    #dashboard { display: none; }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .report-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      color: var(--ink);
+      margin-bottom: 0.25rem;
+    }
+    .report-meta-line { font-size: 0.78rem; color: var(--ink-3); }
+    .source-link {
+      font-size: 0.75rem;
+      color: var(--teal);
+      text-decoration: none;
+      border-bottom: 1px solid var(--teal);
+      white-space: nowrap;
+    }
+    .source-link:hover { color: var(--ink); border-color: var(--ink); }
+
+    .section-head {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-3);
+      font-weight: 500;
+      margin: 2rem 0 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-head::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .metric-card {
+      background: var(--paper-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+    }
+    .metric-card.accent-card {
+      background: var(--gold-light);
+      border-color: #e0c870;
+    }
+    .metric-card-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-3);
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+    }
+    .metric-card-value {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .metric-card-sub { font-size: 0.72rem; color: var(--ink-3); margin-top: 0.2rem; }
+
+    .bars-container { display: flex; flex-direction: column; gap: 8px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; }
+    .bar-label-text {
+      font-size: 0.8rem;
+      color: var(--ink-2);
+      min-width: 130px;
+      max-width: 130px;
+      line-height: 1.3;
+    }
+    .bar-track {
+      flex: 1;
+      height: 7px;
+      background: var(--paper-3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.6s cubic-bezier(.4,0,.2,1);
+    }
+    .bar-value {
+      font-size: 0.78rem;
+      color: var(--ink-3);
+      min-width: 42px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .tags-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+      background: var(--paper);
+    }
+    .tag.top {
+      background: var(--teal-light);
+      border-color: #9fcfc4;
+      color: var(--teal);
+    }
+
+    .insight-box {
+      background: var(--paper-2);
+      border-left: 3px solid var(--accent);
+      padding: 1rem 1.25rem;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-size: 0.9rem;
+      color: var(--ink-2);
+      line-height: 1.7;
+      font-style: italic;
+      font-family: 'DM Serif Display', serif;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding: 1.5rem 2rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--ink-4);
+    }
+    footer a { color: var(--ink-3); }
+
+    @media (max-width: 600px) {
+      main { padding: 1.5rem 1rem 3rem; }
+      .bar-label-text { min-width: 90px; max-width: 90px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">OTB <span>Demand</span> Agent</div>
+    <div class="header-meta">Barcelona Tourism Observatory · AI Extractor</div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <p class="hero-label">Agentic workflow</p>
+    <h1>Tourist demand<br><em>profile intelligence</em></h1>
+    <p>Select an OTB monthly report and the agent will fetch the page, extract all demand profile indicators using AI, and display them as a structured dashboard — automatically.</p>
+  </div>
+
+  <div class="control-panel">
+    <div class="control-row">
+      <span class="control-label">Report</span>
+      <select id="report-select">
+        <option value="https://observatoriturisme.barcelona/en/noticia/el-perfil-professional-creix-a-nivells-de-loci-a-causa-dels-grans-esdeveniments-professionals-daquest-mes/">Mar 2026 — Profile & habits · Destination Barcelona</option>
+        <option value="https://observatoriturisme.barcelona/en/noticia/88-la-valoracio-global-de-barcelona-ciutat-mes-elevada-dels-ultims-5-anys/">2025 annual — Highest rating in 5 years · Barcelona city</option>
+        <option value="https://observatoriturisme.barcelona/en/noticia/9-de-cada-10-turistes-shan-sentit-ben-acollit-per-la-poblacio-local-durant-la-seva-estada-barcelona-regio/">2025 annual — Welcomed by locals · Barcelona region</option>
+        <option value="https://observatoriturisme.barcelona/en/noticia/1-de-cada-5-turistes-ha-realitzat-una-excursio-sense-pernoctar-fora-del-municipi-destada-a-la-destinacio-barcelona/">2025 annual — Excursion habits · Destination Barcelona</option>
+        <option value="https://observatoriturisme.barcelona/en/noticia/increase-in-tourism-demand-and-expenditure-during-february-in-destination-barcelona/">Feb 2026 — Demand & expenditure · Destination Barcelona</option>
+      </select>
+      <button class="run-btn" id="run-btn" onclick="runAgent()">Run agent</button>
+    </div>
+    <div class="status-log">
+      <div class="status-item"><div class="dot" id="dot-fetch"></div><span id="log-fetch">Ready</span></div>
+      <div class="status-item"><div class="dot" id="dot-extract"></div><span id="log-extract">Waiting</span></div>
+      <div class="status-item"><div class="dot" id="dot-render"></div><span id="log-render">Waiting</span></div>
+    </div>
+  </div>
+
+  <div class="error-box" id="error-box"></div>
+
+  <div id="dashboard">
+    <div class="report-header">
+      <div>
+        <div class="report-title" id="d-title">—</div>
+        <div class="report-meta-line" id="d-meta">—</div>
+      </div>
+      <a class="source-link" id="d-link" href="#" target="_blank">View source ↗</a>
+    </div>
+
+    <div class="section-head">Typical tourist snapshot</div>
+    <div class="metrics-grid" id="d-metrics"></div>
+
+    <div class="two-col" style="margin-top:0">
+      <div>
+        <div class="section-head">Travel purpose</div>
+        <div class="bars-container" id="d-purpose"></div>
+      </div>
+      <div>
+        <div class="section-head">Travel group</div>
+        <div class="bars-container" id="d-group"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="section-head">Transport to destination</div>
+        <div class="bars-container" id="d-transport"></div>
+      </div>
+      <div>
+        <div class="section-head">Internal transport</div>
+        <div class="bars-container" id="d-internal"></div>
+      </div>
+    </div>
+
+    <div class="section-head">Top activities</div>
+    <div class="tags-row" id="d-activities"></div>
+
+    <div class="section-head">Satisfaction ratings (out of 10)</div>
+    <div class="bars-container" id="d-satisfaction"></div>
+
+    <div class="section-head">Key insight</div>
+    <div class="insight-box" id="d-insight"></div>
+  </div>
+</main>
+
+<footer>
+  Data source: <a href="https://observatoriturisme.barcelona/en/" target="_blank">Observatori del Turisme a Barcelona</a> · Extracted with Claude AI · Built with Vercel
+</footer>
+
+<script>
+  function setDot(id, state) {
+    document.getElementById('dot-' + id).className = 'dot ' + state;
+  }
+  function setLog(id, msg) {
+    document.getElementById('log-' + id).textContent = msg;
+  }
+
+  function renderBars(containerId, items, maxVal, color) {
+    const el = document.getElementById(containerId);
+    if (!items || !items.length) {
+      el.innerHTML = '<span style="font-size:.8rem;color:var(--ink-4)">No data available</span>';
+      return;
+    }
+    el.innerHTML = items.map(i => `
+      <div class="bar-row">
+        <span class="bar-label-text">${i.label}</span>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.min(100, (i.value / maxVal) * 100).toFixed(1)}%;background:${color}"></div>
+        </div>
+        <span class="bar-value">${typeof i.value === 'number' ? (maxVal === 10 ? i.value.toFixed(2) : i.value.toFixed(1) + '%') : i.value}</span>
+      </div>`).join('');
+  }
+
+  async function runAgent() {
+    const url = document.getElementById('report-select').value;
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('error-box').style.display = 'none';
+    document.getElementById('run-btn').disabled = true;
+
+    setDot('fetch', 'loading'); setLog('fetch', 'Fetching OTB report...');
+    setDot('extract', 'idle'); setLog('extract', 'Waiting');
+    setDot('render', 'idle'); setLog('render', 'Waiting');
+
+    try {
+      const res = await fetch('/api/extract', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url }),
+      });
+
+      setDot('fetch', 'done'); setLog('fetch', 'Page fetched');
+      setDot('extract', 'loading'); setLog('extract', 'Extracting indicators...');
+
+      const result = await res.json();
+
+      if (!res.ok || !result.success) {
+        throw new Error(result.error || 'Unknown error');
+      }
+
+      setDot('extract', 'done'); setLog('extract', 'Indicators extracted');
+      setDot('render', 'loading'); setLog('render', 'Rendering...');
+
+      const d = result.data;
+      const t = d.typical_tourist || {};
+
+      document.getElementById('d-title').textContent = d.report_title || 'OTB Monthly Report';
+      document.getElementById('d-meta').textContent = [d.report_date, d.geo_area].filter(Boolean).join('  ·  ');
+      document.getElementById('d-link').href = url;
+
+      const metrics = [
+        t.avg_age != null ? { label: 'Average age', value: Math.round(t.avg_age) + ' yrs', sub: t.gender || '', accent: false } : null,
+        t.avg_stay_days != null ? { label: 'Avg stay', value: t.avg_stay_days.toFixed(1) + ' days', sub: '', accent: false } : null,
+        t.daily_spend_eur != null ? { label: 'Daily spend', value: '€' + t.daily_spend_eur.toFixed(0), sub: 'per person/day', accent: true } : null,
+        t.overall_rating != null ? { label: 'Overall rating', value: t.overall_rating.toFixed(2), sub: 'out of 10', accent: false } : null,
+        t.repeat_visitor_pct != null ? { label: 'Repeat visitors', value: t.repeat_visitor_pct.toFixed(1) + '%', sub: '', accent: false } : null,
+      ].filter(Boolean);
+
+      document.getElementById('d-metrics').innerHTML = metrics.map(m => `
+        <div class="metric-card ${m.accent ? 'accent-card' : ''}">
+          <div class="metric-card-label">${m.label}</div>
+          <div class="metric-card-value">${m.value}</div>
+          ${m.sub ? `<div class="metric-card-sub">${m.sub}</div>` : ''}
+        </div>`).join('');
+
+      renderBars('d-purpose', d.travel_purpose, 100, '#c8402a');
+      renderBars('d-group', d.travel_group, 100, '#1a6b5a');
+      renderBars('d-transport', d.transport_to_dest, 100, '#b8860b');
+      renderBars('d-internal', d.internal_transport, 100, '#6b4a8a');
+
+      if (d.top_activities && d.top_activities.length) {
+        document.getElementById('d-activities').innerHTML = d.top_activities
+          .map((a, i) => `<span class="tag ${i === 0 ? 'top' : ''}">${a}</span>`).join('');
+      }
+
+      renderBars('d-satisfaction', d.satisfaction_ratings, 10, '#1a6b5a');
+
+      document.getElementById('d-insight').textContent = d.key_insight || '—';
+      document.getElementById('dashboard').style.display = 'block';
+      setDot('render', 'done'); setLog('render', 'Dashboard ready');
+
+    } catch (e) {
+      setDot('fetch', 'error');
+      setLog('fetch', 'Error: ' + e.message);
+      const eb = document.getElementById('error-box');
+      eb.textContent = 'Agent error: ' + e.message;
+      eb.style.display = 'block';
+    }
+
+    document.getElementById('run-btn').disabled = false;
+  }
+</script>
+</body>
+</html>
