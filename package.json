@@ -1,0 +1,11 @@
+{
+  "name": "otb-demand-agent",
+  "version": "1.0.0",
+  "description": "OTB Barcelona tourism demand profile extraction agent",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
